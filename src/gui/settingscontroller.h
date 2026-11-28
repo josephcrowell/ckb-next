@@ -1,8 +1,10 @@
 #ifndef SETTINGSCONTROLLER_H
 #define SETTINGSCONTROLLER_H
 
+#include <QDir>
 #include <QObject>
 #include <QStringList>
+#include <QUrl>
 #include <QVariantList>
 
 class QProcess;
@@ -111,18 +113,18 @@ public:
     // reportFinished() follows. On success the UI asks for a folder, calls saveReport() and,
     // if that worked, showReport(); finally finishReport(), removing the script's report
     // after a success.
-    inline bool reportRunning() const { return _devDetect != nullptr; }
-    bool startReport();
+    Q_INVOKABLE inline bool reportRunning() const { return _devDetect != nullptr; }
+    Q_INVOKABLE bool startReport();
     // Copies the report into the folder; false if it couldn't be copied
     bool saveReport(const QString& folder);
+    // The same for a folder URL (QML's FolderDialog), which may end in a slash
+    Q_INVOKABLE inline bool saveReportToUrl(const QUrl& folder) { return saveReport(QDir::cleanPath(folder.toLocalFile())); }
     // Shows the copied report in the file manager
-    void showReport();
-    void finishReport(bool removeReport);
+    Q_INVOKABLE void showReport();
+    Q_INVOKABLE void finishReport(bool removeReport);
 
-#ifdef Q_OS_MACOS
-    // Opens a terminal running the uninstall script
-    void uninstall();
-#endif
+    // Opens a terminal running the uninstall script (macOS; does nothing elsewhere)
+    Q_INVOKABLE void uninstall();
 
 signals:
     void autoFirmwareCheckChanged();

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls.Fusion
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import CkbNext
 
@@ -52,6 +53,128 @@ Pane {
         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignRight
+    }
+
+    // Generate report, in SettingsController's steps: explain, run the script behind a busy
+    // popup, then ask for a folder, copy the report there and show it
+    function generateReport() {
+        if (Settings.reportRunning() || busy.opened || question.active)
+            return;
+        // Closing the explanation any way goes on, as with the Widgets message box
+        question.ask(qsTranslate("SettingsWidget", "Generate report"),
+            qsTranslate("SettingsWidget", "This will collect software logs, as well as information about the Corsair devices in your system.\n\nMake sure they are plugged in and click OK."),
+            MessageDialog.Ok, () => {
+                if (!Settings.startReport()) {
+                    question.ask(qsTranslate("SettingsWidget", "Error executing ckb-next-dev-detect"),
+                        qsTranslate("SettingsWidget", "An error occurred while trying to execute ckb-next-dev-detect.\nFile not found or not executable."),
+                        MessageDialog.Ok, null);
+                    return;
+                }
+                busy.open();
+            });
+    }
+
+    function saveReport(folder) {
+        if (Settings.saveReportToUrl(folder)) {
+            question.ask(qsTranslate("SettingsWidget", "Report generated successfully"),
+                qsTranslate("SettingsWidget", "The report has been generated successfully."),
+                MessageDialog.Ok, () => {
+                    Settings.showReport();
+                    Settings.finishReport(true);
+                });
+        } else {
+            question.ask(qsTranslate("SettingsWidget", "Error writing report"),
+                qsTranslate("SettingsWidget", "Could not write report to the selected directory.\nPlease pick a different one and try again."),
+                MessageDialog.Ok, () => Settings.finishReport(true));
+        }
+    }
+
+    Connections {
+        target: Settings
+
+        function onReportFinished(ok, errorOutput, exitCode) {
+            busy.close();
+            if (!ok) {
+                const text = qsTranslate("SettingsWidget", "An error occurred while trying to execute ckb-next-dev-detect.\n\n")
+                    + errorOutput + "\n" + qsTranslate("SettingsWidget", "Return code %1").arg(exitCode);
+                question.ask(qsTranslate("SettingsWidget", "Error executing ckb-next-dev-detect"), text,
+                    MessageDialog.Ok, () => Settings.finishReport(false));
+                return;
+            }
+            folderDialog.open();
+        }
+    }
+
+    // While the script runs; it can't be cancelled, as in the Widgets tab
+    Popup {
+        id: busy
+
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        closePolicy: Popup.NoAutoClose
+
+        RowLayout {
+            spacing: 12
+
+            BusyIndicator {
+                running: busy.opened
+            }
+            Label {
+                text: qsTranslate("SettingsWidget", "Generating Report")
+            }
+        }
+    }
+
+    FolderDialog {
+        id: folderDialog
+
+        title: qsTranslate("SettingsWidget", "Select output directory")
+        onAccepted: page.saveReport(selectedFolder)
+        onRejected: Settings.finishReport(true)
+    }
+
+    // A new dialog for each message: Qt 6.11's non-native MessageDialog adds its buttons again
+    // each time it is reopened. done(button) runs after it closes; NoButton if it was closed
+    // without one.
+    Loader {
+        id: question
+
+        property string title
+        property string text
+        property int buttons
+        property var done: null
+        property int clicked: MessageDialog.NoButton
+
+        function ask(title, text, buttons, done) {
+            question.title = title;
+            question.text = text;
+            question.buttons = buttons;
+            question.done = done;
+            question.clicked = MessageDialog.NoButton;
+            active = true;
+        }
+        function finish() {
+            const done = question.done;
+            const clicked = question.clicked;
+            question.done = null;
+            active = false;
+            if (done)
+                done(clicked);
+        }
+
+        active: false
+        sourceComponent: MessageDialog {
+            title: question.title
+            text: question.text
+            buttons: question.buttons
+            Component.onCompleted: open()
+            onButtonClicked: (button) => question.clicked = button
+            onVisibleChanged: {
+                if (!visible)
+                    Qt.callLater(question.finish);
+            }
+        }
     }
 
     ColumnLayout {
@@ -175,7 +298,29 @@ Pane {
                     checked: Settings.autoUpdateCheck
                     onClicked: Settings.autoUpdateCheck = checked
                 }
-                // Generate report (2.6c) and updates (2.6d) go here
+                // One column of equal buttons, as in the Widgets tab
+                ColumnLayout {
+                    Layout.fillWidth: false
+                    spacing: 6
+
+                    Button {
+                        Layout.fillWidth: true
+                        text: qsTranslate("SettingsWidget", "Generate report")
+                        onClicked: page.generateReport()
+                    }
+                    // Check for updates (2.6d) goes here
+                    Button {
+                        Layout.fillWidth: true
+                        visible: Qt.platform.os === "osx"
+                        text: qsTranslate("SettingsWidget", "Uninstall ckb-next")
+                        onClicked: question.ask(qsTranslate("SettingsWidget", "Uninstall ckb-next"),
+                            qsTranslate("SettingsWidget", "WARNING: Clicking OK will uninstall ckb-next and any older versions of the software from your system.\n\nYour settings and lighting profiles will be preserved."),
+                            MessageDialog.Cancel | MessageDialog.Ok, (button) => {
+                                if (button === MessageDialog.Ok)
+                                    Settings.uninstall();
+                            })
+                    }
+                }
 
                 SectionTitle {
                     text: qsTranslate("ExtraSettingsWidget", "Behavior")

@@ -429,9 +429,9 @@ void SettingsController::finishReport(bool removeReport){
         _devDetect->deleteLater();
 }
 
-#ifdef Q_OS_MACOS
 void SettingsController::uninstall(){
+#ifdef Q_OS_MACOS
     // Open a terminal and run the uninstall script
     QProcess::execute("open", QStringList() << "-a" << "Terminal" << "/Applications/ckb-next.app/Contents/Resources/uninstall.sh");
-}
 #endif
+}
