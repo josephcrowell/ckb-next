@@ -408,7 +408,12 @@ bool SettingsController::saveReport(const QString& folder){
 void SettingsController::showReport(){
     // Try to show the newly generated file
 #if defined(Q_OS_LINUX)
-    if(QProcess::execute("sh", QStringList() << "-c" << "gtk-launch `xdg-mime query default inode/directory` '" + _savedReport + "'"))
+    // In the default file manager; no shell, the path may contain any character
+    QProcess query;
+    query.start("xdg-mime", QStringList() << "query" << "default" << "inode/directory");
+    query.waitForFinished();
+    const QString fileManager = QString::fromUtf8(query.readAllStandardOutput()).trimmed();
+    if(fileManager.isEmpty() || QProcess::execute("gtk-launch", QStringList() << fileManager << _savedReport))
         QProcess::execute("xdg-open", QStringList() << _reportFolder);
 #elif defined(Q_OS_MACOS)
     QProcess::execute("open", QStringList() << "-R" << _savedReport);
