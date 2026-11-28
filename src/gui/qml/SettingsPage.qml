@@ -177,6 +177,18 @@ Pane {
         }
     }
 
+    // A new window for each opening, so it lists the scripts of the latest scan. Outside the
+    // layout: an empty Loader there still takes a spacing step.
+    Loader {
+        id: detailsLoader
+
+        active: false
+        sourceComponent: AnimationDetails {
+            visible: true
+            onClosing: Qt.callLater(() => detailsLoader.active = false)
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 6
@@ -476,17 +488,6 @@ Pane {
                         ToolTip.text: qsTranslate("ExtraSettingsWidget", "May improve appearance on some keyboards.")
                     }
                 }
-            }
-        }
-
-        // A new window for each opening, so it lists the scripts of the latest scan
-        Loader {
-            id: detailsLoader
-
-            active: false
-            sourceComponent: AnimationDetails {
-                visible: true
-                onClosing: Qt.callLater(() => detailsLoader.active = false)
             }
         }
 
