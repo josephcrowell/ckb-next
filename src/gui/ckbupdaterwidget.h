@@ -3,7 +3,8 @@
 
 #include <QDialog>
 #include <QWidget>
-#include <QNetworkAccessManager>
+
+class UpdaterController;
 
 namespace Ui {
 class CkbUpdaterWidget;
@@ -21,16 +22,11 @@ private slots:
     void on_remindMeLaterButton_clicked();
     void on_updateButton_clicked();
     void downloadProgress(qint64 bytesReceived, qint64 bytesTotal);
-    void downloadFinished(QNetworkReply* reply);
+    void downloadComplete(const QString& sha256);
 
 private:
     Ui::CkbUpdaterWidget *ui;
-    QString _version, _changelog;
-    QNetworkAccessManager* _manager;
-    QNetworkReply* _reply;
-    int _redirectCount;
-    QString _url;
-    bool _quitApp;
+    UpdaterController* _controller;
 };
 
 #endif // CKBUPDATERWIDGET_H

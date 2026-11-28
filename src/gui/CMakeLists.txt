@@ -195,6 +195,7 @@ if (MACOS OR LINUX)
               rlistwidget.cpp
               settingscontroller.cpp
               settingswidget.cpp
+              updatercontroller.cpp
               animadddialog.h
               animationlistmodel.h
               animdetailsdialog.h
@@ -270,6 +271,7 @@ if (MACOS OR LINUX)
               rlistwidget.h
               settingscontroller.h
               settingswidget.h
+              updatercontroller.h
               kbwindowinfo.h
               kbwindowinfomodel.h
               xcb/xwindowdetector.h
