@@ -69,43 +69,28 @@ void UpdaterController::downloadFinished(QNetworkReply* reply){
         fail(reply, reply->errorString());
         return;
     }
-    _redirectCount++;
-    if(_redirectCount > 3){
-        reply->deleteLater();
+
+    // Qt has followed any redirects (Qt 6 default, never from HTTPS to HTTP)
+    QByteArray download = reply->readAll(); // We can afford to keep the downloaded file in ram
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    hash.addData(download);
+    // A new private folder (mode 0700): a shared fixed path could be created or linked
+    // by another user first. It's kept, since the update is opened from it.
+    QTemporaryDir dir(QDir::tempPath() + QStringLiteral("/ckb-next-XXXXXX"));
+    if(!dir.isValid()){
+        fail(reply, tr("Could not create a folder for the update: %1").arg(dir.errorString()));
         return;
     }
-
-    QUrl redirect = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
-    if(redirect.isEmpty()) {
-        QByteArray download = reply->readAll(); // We can afford to keep the downloaded file in ram
-        QCryptographicHash hash(QCryptographicHash::Sha256);
-        hash.addData(download);
-        // A new private folder (mode 0700): a shared fixed path could be created or linked
-        // by another user first. It's kept, since the update is opened from it.
-        QTemporaryDir dir(QDir::tempPath() + QStringLiteral("/ckb-next-XXXXXX"));
-        if(!dir.isValid()){
-            fail(reply, tr("Could not create a folder for the update: %1").arg(dir.errorString()));
-            return;
-        }
-        dir.setAutoRemove(false);
-        QFile outFile(dir.filePath(QString("v") + _version + fileSuffix()));
-        if(!outFile.open(QFile::WriteOnly) || outFile.write(download) != download.size() || !outFile.flush()){
-            fail(reply, tr("Could not save the update to %1: %2").arg(outFile.fileName(), outFile.errorString()));
-            return;
-        }
-        outFile.close();
-        _downloadDir = dir.path();
-        reply->deleteLater();
-        emit downloadComplete(QString(hash.result().toHex()));
-    } else {
-        QString host = redirect.host();
-        if(host != "github-production-release-asset-2e65be.s3.amazonaws.com" && host != "codeload.github.com") {
-            reply->deleteLater();
-            return;
-        }
-        _reply = _manager->get(QNetworkRequest(redirect));
-        connect(_reply, &QNetworkReply::downloadProgress, this, &UpdaterController::downloadProgress);
+    dir.setAutoRemove(false);
+    QFile outFile(dir.filePath(QString("v") + _version + fileSuffix()));
+    if(!outFile.open(QFile::WriteOnly) || outFile.write(download) != download.size() || !outFile.flush()){
+        fail(reply, tr("Could not save the update to %1: %2").arg(outFile.fileName(), outFile.errorString()));
+        return;
     }
+    outFile.close();
+    _downloadDir = dir.path();
+    reply->deleteLater();
+    emit downloadComplete(QString(hash.result().toHex()));
 }
 
 QString UpdaterController::downloadPath() const {
@@ -119,7 +104,6 @@ void UpdaterController::fail(QNetworkReply* reply, const QString& error){
     _manager->deleteLater();
     _manager = nullptr;
     _reply = nullptr;
-    _redirectCount = 0;
     emit downloadFailed(error);
 }
 

@@ -8,7 +8,7 @@ class QNetworkAccessManager;
 class QNetworkReply;
 
 // UI-independent part of the updater dialog (CkbUpdaterDialog), shared by the Widgets and QML UIs:
-// the links for a new version, its download through the allowed redirects, the SHA-256 shown to
+// the links for a new version, its download, the SHA-256 shown to
 // the user, and opening the downloaded update.
 class UpdaterController : public QObject
 {
@@ -35,7 +35,7 @@ public:
     void installAndQuit();
 
 signals:
-    // A total of 0 means the size isn't known (between redirects)
+    // A total of 0 means the size isn't known (also sent when the download ends)
     void progress(qint64 received, qint64 total);
     // The file is saved; sha256 is its hash in hex
     void downloadComplete(const QString& sha256);
@@ -53,7 +53,6 @@ private:
     QString _downloadDir;
     QNetworkAccessManager* _manager = nullptr;
     QNetworkReply* _reply = nullptr;
-    int _redirectCount = 0;
 };
 
 #endif // UPDATERCONTROLLER_H
