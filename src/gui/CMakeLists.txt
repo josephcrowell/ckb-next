@@ -341,6 +341,7 @@ if (CKB_NEXT_QML_UI)
               qml/DevicePage.qml
               qml/DowngradeWarning.qml
               qml/EventManagerWindow.qml
+              qml/LegacyLightingPage.qml
               qml/LightingPage.qml
               qml/Main.qml
               qml/ModeEventManager.qml

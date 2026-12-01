@@ -12,18 +12,18 @@ Pane {
 
     required property DeviceController device
 
-    // The sub-tabs this device has, in the Widgets order
+    // The sub-tabs this device has, in the Widgets order: their title and which page they show
     readonly property var tabs: {
         const list = [];
         if (device.hasLightTab)
-            list.push(qsTranslate("KbWidget", "Lighting"));
+            list.push({ title: qsTranslate("KbWidget", "Lighting"), page: "light" });
         if (device.hasBindTab)
-            list.push(qsTranslate("KbWidget", "Binding"));
+            list.push({ title: qsTranslate("KbWidget", "Binding"), page: "bind" });
         if (device.hasLegacyLightTab)
-            list.push(qsTranslate("KbWidget", "Lighting"));
+            list.push({ title: qsTranslate("KbWidget", "Lighting"), page: "legacyLight" });
         if (device.hasKeyboardPerfTab || device.hasMousePerfTab)
-            list.push(qsTranslate("KbWidget", "Performance"));
-        list.push(qsTranslate("KbWidget", "Device"));
+            list.push({ title: qsTranslate("KbWidget", "Performance"), page: "perf" });
+        list.push({ title: qsTranslate("KbWidget", "Device"), page: "device" });
         return list;
     }
 
@@ -33,6 +33,21 @@ Pane {
         if (index === device.hardwareProfileIndex)
             return "qrc:/img/icon_profile_hardware.png";
         return "qrc:/img/icon_profile.png";
+    }
+
+    // The sub-tab pages ported so far
+    Component {
+        id: lightingPage
+
+        LightingPage {
+            device: page.device
+        }
+    }
+    Component {
+        id: legacyLightingPage
+
+        LegacyLightingPage {
+        }
     }
 
     RowLayout {
@@ -138,9 +153,9 @@ Pane {
                     model: page.tabs
 
                     TabButton {
-                        required property string modelData
+                        required property var modelData
 
-                        text: modelData
+                        text: modelData.title
                         width: implicitWidth
                     }
                 }
@@ -158,16 +173,23 @@ Pane {
                         id: subPage
 
                         required property int index
+                        required property var modelData
 
                         anchors.fill: parent
                         visible: index === subTabs.currentIndex
 
-                        // The RGB Lighting tab comes first when the device has one
+                        // Pages not ported yet stay empty
                         Loader {
                             anchors.fill: parent
-                            active: subPage.index === 0 && page.device.hasLightTab
-                            sourceComponent: LightingPage {
-                                device: page.device
+                            sourceComponent: {
+                                switch (subPage.modelData.page) {
+                                case "light":
+                                    return lightingPage;
+                                case "legacyLight":
+                                    return legacyLightingPage;
+                                default:
+                                    return null;
+                                }
                             }
                         }
                     }

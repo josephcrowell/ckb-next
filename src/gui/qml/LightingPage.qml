@@ -61,6 +61,9 @@ Item {
                 height: aspectRatio > 0 ? fitWidth / aspectRatio : 0
                 light: page.device.light
                 monochrome: page.device.monochrome
+                // Clicking a Strafe's sidelights or an M95's back light switches them on or off
+                onSidelightToggled: page.device.light.toggleSidelight()
+                onM95LightToggled: page.device.light.toggleM95Light()
 
                 HoverHandler {
                     id: pointer

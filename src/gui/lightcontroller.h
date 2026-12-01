@@ -32,8 +32,8 @@ public:
     QString selectionText() const;
 
     void setColor(const QColor& newColor);
-    void toggleSidelight();
-    void toggleM95Light();
+    Q_INVOKABLE void toggleSidelight();
+    Q_INVOKABLE void toggleM95Light();
 
     int brightness() const;
     void setBrightness(int index);
