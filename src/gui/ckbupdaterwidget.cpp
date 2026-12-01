@@ -18,6 +18,7 @@ CkbUpdaterDialog::CkbUpdaterDialog(const QString& ver, const QString& changelog,
     ui->progressBar->hide();
     connect(_controller, &UpdaterController::progress, this, &CkbUpdaterDialog::downloadProgress);
     connect(_controller, &UpdaterController::downloadComplete, this, &CkbUpdaterDialog::downloadComplete);
+    connect(_controller, &UpdaterController::downloadFailed, this, &CkbUpdaterDialog::downloadFailed);
 }
 
 CkbUpdaterDialog::~CkbUpdaterDialog(){
@@ -55,4 +56,15 @@ void CkbUpdaterDialog::downloadComplete(const QString& sha256){
                                                                 + version
                                                                 + tr("\">this page</a>.<br /><pre>%1</pre><br />Press OK to continue.").arg(sha256));
     _controller->installAndQuit();
+}
+
+void CkbUpdaterDialog::downloadFailed(const QString& error){
+    QMessageBox::warning(this, tr("Download Failed"), tr("The update could not be downloaded.\n\n%1").arg(error));
+    // Back to the start, so the user can try again or close
+    ui->progressBar->hide();
+    ui->progressBar->setRange(0, 100);
+    ui->progressBar->setValue(0);
+    ui->updateButton->setText(tr("Update Now"));
+    ui->updateButton->setEnabled(true);
+    ui->remindMeLaterButton->setEnabled(true);
 }

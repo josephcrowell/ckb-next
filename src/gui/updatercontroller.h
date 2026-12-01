@@ -25,7 +25,7 @@ public:
     static QString fileSuffix();
 
     inline bool downloading() const { return _manager != nullptr; }
-    // Starts the download once; progress() follows, then downloadComplete()
+    // Starts the download once; progress() follows, then downloadComplete() or downloadFailed()
     void startDownload();
     // Opens the downloaded update (mounts the image and opens its package on macOS, extracts
     // the source and opens its folder elsewhere), then quits the app
@@ -36,6 +36,8 @@ signals:
     void progress(qint64 received, qint64 total);
     // The file is saved; sha256 is its hash in hex
     void downloadComplete(const QString& sha256);
+    // Nothing was saved; a new startDownload() may try again
+    void downloadFailed(const QString& error);
 
 private:
     void downloadProgress(qint64 received, qint64 total);

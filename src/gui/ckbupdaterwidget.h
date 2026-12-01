@@ -23,6 +23,7 @@ private slots:
     void on_updateButton_clicked();
     void downloadProgress(qint64 bytesReceived, qint64 bytesTotal);
     void downloadComplete(const QString& sha256);
+    void downloadFailed(const QString& error);
 
 private:
     Ui::CkbUpdaterWidget *ui;

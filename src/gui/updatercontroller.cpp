@@ -63,6 +63,17 @@ void UpdaterController::downloadProgress(qint64 received, qint64 total){
 
 void UpdaterController::downloadFinished(QNetworkReply* reply){
     emit progress(0, 0);
+    // No network, an HTTP error or a TLS failure: the body isn't the update
+    if(reply->error() != QNetworkReply::NoError){
+        const QString error = reply->errorString();
+        reply->deleteLater();
+        _manager->deleteLater();
+        _manager = nullptr;
+        _reply = nullptr;
+        _redirectCount = 0;
+        emit downloadFailed(error);
+        return;
+    }
     _redirectCount++;
     if(_redirectCount > 3){
         reply->deleteLater();
