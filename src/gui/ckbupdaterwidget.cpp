@@ -47,8 +47,7 @@ void CkbUpdaterDialog::downloadProgress(qint64 bytesReceived, qint64 bytesTotal)
 
 void CkbUpdaterDialog::downloadComplete(const QString& sha256){
     const QString version = _controller->version();
-    QMessageBox::information(this, tr("Download Complete"),     tr("Update has been downloaded to /tmp/ckb-next/v")
-                                                                + version + UpdaterController::fileSuffix()
+    QMessageBox::information(this, tr("Download Complete"),     tr("Update has been downloaded to %1").arg(_controller->downloadPath())
 #ifndef Q_OS_MAC
                                                                 + tr("<br />You will need to manually compile the source code.")
 #endif

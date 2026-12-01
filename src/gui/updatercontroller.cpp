@@ -8,6 +8,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
+#include <QTemporaryDir>
 #include <QUrl>
 
 UpdaterController::UpdaterController(const QString& version, QObject* parent) :
@@ -65,13 +66,7 @@ void UpdaterController::downloadFinished(QNetworkReply* reply){
     emit progress(0, 0);
     // No network, an HTTP error or a TLS failure: the body isn't the update
     if(reply->error() != QNetworkReply::NoError){
-        const QString error = reply->errorString();
-        reply->deleteLater();
-        _manager->deleteLater();
-        _manager = nullptr;
-        _reply = nullptr;
-        _redirectCount = 0;
-        emit downloadFailed(error);
+        fail(reply, reply->errorString());
         return;
     }
     _redirectCount++;
@@ -85,13 +80,21 @@ void UpdaterController::downloadFinished(QNetworkReply* reply){
         QByteArray download = reply->readAll(); // We can afford to keep the downloaded file in ram
         QCryptographicHash hash(QCryptographicHash::Sha256);
         hash.addData(download);
-        QDir dir;
-        dir.mkdir("/tmp/ckb-next/");
-        QFile outFile(QString("/tmp/ckb-next/v") + _version + fileSuffix());
-        if(outFile.open(QFile::WriteOnly)) {
-            outFile.write(download);
-            outFile.close();
+        // A new private folder (mode 0700): a shared fixed path could be created or linked
+        // by another user first. It's kept, since the update is opened from it.
+        QTemporaryDir dir(QDir::tempPath() + QStringLiteral("/ckb-next-XXXXXX"));
+        if(!dir.isValid()){
+            fail(reply, tr("Could not create a folder for the update: %1").arg(dir.errorString()));
+            return;
         }
+        dir.setAutoRemove(false);
+        QFile outFile(dir.filePath(QString("v") + _version + fileSuffix()));
+        if(!outFile.open(QFile::WriteOnly) || outFile.write(download) != download.size() || !outFile.flush()){
+            fail(reply, tr("Could not save the update to %1: %2").arg(outFile.fileName(), outFile.errorString()));
+            return;
+        }
+        outFile.close();
+        _downloadDir = dir.path();
         reply->deleteLater();
         emit downloadComplete(QString(hash.result().toHex()));
     } else {
@@ -105,8 +108,22 @@ void UpdaterController::downloadFinished(QNetworkReply* reply){
     }
 }
 
+QString UpdaterController::downloadPath() const {
+    if(_downloadDir.isEmpty())
+        return QString();
+    return _downloadDir + QString("/v") + _version + fileSuffix();
+}
+
+void UpdaterController::fail(QNetworkReply* reply, const QString& error){
+    reply->deleteLater();
+    _manager->deleteLater();
+    _manager = nullptr;
+    _reply = nullptr;
+    _redirectCount = 0;
+    emit downloadFailed(error);
+}
+
 void UpdaterController::installAndQuit(){
-    const QString suffix = fileSuffix();
     QProcess process;
 #if defined(Q_OS_MAC)
     // Unmount any old ckb-next volume that might exist
@@ -116,18 +133,18 @@ void UpdaterController::installAndQuit(){
 
     // Mount the new image
     QStringList attachArgs("attach");
-    attachArgs << QString("/tmp/ckb-next/v") + _version + suffix;
+    attachArgs << downloadPath();
     process.execute("hdiutil", attachArgs);
 
     // Open the mpkg inside
     process.execute("open", QStringList(QString("/Volumes/ckb-next/ckb-next.mpkg")));
 #elif defined(Q_OS_LINUX)
     QStringList tarpit("-xzf");
-    tarpit << "/tmp/ckb-next/v" + _version + suffix;
+    tarpit << downloadPath();
     tarpit << "-C";
-    tarpit << "/tmp/ckb-next/";
+    tarpit << _downloadDir;
     process.execute("tar", tarpit);
-    process.execute("xdg-open", QStringList(QString("/tmp/ckb-next/ckb-next-") + _version ));
+    process.execute("xdg-open", QStringList(_downloadDir + QString("/ckb-next-") + _version ));
 #endif
     // Close the GUI
     qApp->quit();

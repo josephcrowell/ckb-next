@@ -23,6 +23,9 @@ public:
     inline QString downloadUrl() const { return _url; }
     // ".dmg" on macOS, ".tar.gz" elsewhere
     static QString fileSuffix();
+    // The saved update, in a new private folder under the temp directory; empty before
+    // downloadComplete()
+    QString downloadPath() const;
 
     inline bool downloading() const { return _manager != nullptr; }
     // Starts the download once; progress() follows, then downloadComplete() or downloadFailed()
@@ -42,9 +45,12 @@ signals:
 private:
     void downloadProgress(qint64 received, qint64 total);
     void downloadFinished(QNetworkReply* reply);
+    // Drops the reply and the network manager, so a new download can start
+    void fail(QNetworkReply* reply, const QString& error);
 
     QString _version;
     QString _url;
+    QString _downloadDir;
     QNetworkAccessManager* _manager = nullptr;
     QNetworkReply* _reply = nullptr;
     int _redirectCount = 0;
