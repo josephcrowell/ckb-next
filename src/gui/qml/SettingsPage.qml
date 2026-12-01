@@ -320,7 +320,48 @@ Pane {
                         text: qsTranslate("SettingsWidget", "Generate report")
                         onClicked: page.generateReport()
                     }
-                    // Check for updates (2.6d) goes here
+                    Button {
+                        id: updateCheckButton
+
+                        // A check started here; the answer then shows on the button
+                        property bool requested: false
+                        property string reason
+
+                        Layout.fillWidth: true
+                        visible: Settings.updaterAvailable
+                        text: qsTranslate("SettingsWidget", "Check for updates")
+                        onClicked: {
+                            requested = true;
+                            enabled = false;
+                            text = qsTranslate("SettingsWidget", "Checking...");
+                            AppController.checkForUpdates();
+                        }
+                        ToolTip.visible: hovered && reason !== ""
+                        ToolTip.delay: 700
+                        ToolTip.text: reason
+
+                        Connections {
+                            target: AppController
+
+                            function onUpdateChecked(version) {
+                                if (updateCheckButton.requested) {
+                                    updateCheckButton.text = version ? qsTranslate("MainWindow", "Update to v") + version
+                                                                     : qsTranslate("MainWindow", "Up to date");
+                                    updateCheckButton.reason = "";
+                                    updateCheckButton.requested = false;
+                                }
+                                updateCheckButton.enabled = true;
+                            }
+                            function onUpdateCheckFailed(error) {
+                                if (updateCheckButton.requested) {
+                                    updateCheckButton.text = qsTranslate("SettingsWidget", "Check failed");
+                                    updateCheckButton.reason = error;
+                                    updateCheckButton.requested = false;
+                                }
+                                updateCheckButton.enabled = true;
+                            }
+                        }
+                    }
                     Button {
                         Layout.fillWidth: true
                         visible: Qt.platform.os === "osx"

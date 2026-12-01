@@ -344,6 +344,7 @@ if (CKB_NEXT_QML_UI)
               qml/ModeEventManager.qml
               qml/ModeList.qml
               qml/SettingsPage.qml
+              qml/UpdaterDialog.qml
             SOURCES
               devicelistmodel.cpp
               devicelistmodel.h

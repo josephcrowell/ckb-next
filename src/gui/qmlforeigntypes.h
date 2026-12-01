@@ -3,9 +3,10 @@
 
 #include <QtQml/qqmlregistration.h>
 #include "devicecontroller.h"
+#include "updatercontroller.h"
 
-// C++ types QML receives but never creates. They are also compiled without the QML UI, so
-// they are registered here instead of in their own headers.
+// C++ types for QML that are also compiled without the QML UI, so they are registered here
+// instead of in their own headers.
 
 struct DeviceControllerForeign
 {
@@ -13,6 +14,14 @@ struct DeviceControllerForeign
     QML_FOREIGN(DeviceController)
     QML_NAMED_ELEMENT(DeviceController)
     QML_UNCREATABLE("Created by DeviceListModel")
+};
+
+// Created by the updater window, which sets the version
+struct UpdaterControllerForeign
+{
+    Q_GADGET
+    QML_FOREIGN(UpdaterController)
+    QML_NAMED_ELEMENT(UpdaterController)
 };
 
 #endif // QMLFOREIGNTYPES_H

@@ -528,6 +528,8 @@ int main(int argc, char* argv[]){
         KeyAction::setScreenCursorWindow(window);
     }
     app.setWindowVisibleCheck([window](){ return window && window->isVisible(); });
+    // After Main.qml, which opens the updater window when a newer version is found
+    app.autoCheckForUpdates();
     app.checkDaemon(silent);
     app.startScan();
     const int ret = a.exec();

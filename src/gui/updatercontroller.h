@@ -13,10 +13,18 @@ class QNetworkReply;
 class UpdaterController : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString version READ version WRITE setVersion NOTIFY versionChanged)
+    Q_PROPERTY(QString releaseUrl READ releaseUrl NOTIFY versionChanged)
+    Q_PROPERTY(QString downloadUrl READ downloadUrl NOTIFY versionChanged)
+    Q_PROPERTY(bool downloading READ downloading NOTIFY downloadingChanged)
 public:
+    // QML creates it empty and sets the version
+    explicit UpdaterController(QObject* parent = nullptr);
     explicit UpdaterController(const QString& version, QObject* parent = nullptr);
 
     inline QString version() const { return _version; }
+    // Also sets the links; not while downloading
+    void setVersion(const QString& version);
     // The release page, and the file the update downloads (the .dmg on macOS, the source
     // archive elsewhere)
     QString releaseUrl() const;
@@ -25,16 +33,18 @@ public:
     static QString fileSuffix();
     // The saved update, in a new private folder under the temp directory; empty before
     // downloadComplete()
-    QString downloadPath() const;
+    Q_INVOKABLE QString downloadPath() const;
 
     inline bool downloading() const { return _manager != nullptr; }
     // Starts the download once; progress() follows, then downloadComplete() or downloadFailed()
-    void startDownload();
+    Q_INVOKABLE void startDownload();
     // Opens the downloaded update (mounts the image and opens its package on macOS, extracts
     // the source and opens its folder elsewhere), then quits the app
-    void installAndQuit();
+    Q_INVOKABLE void installAndQuit();
 
 signals:
+    void versionChanged();
+    void downloadingChanged();
     // A total of 0 means the size isn't known (also sent when the download ends)
     void progress(qint64 received, qint64 total);
     // The file is saved; sha256 is its hash in hex

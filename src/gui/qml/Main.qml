@@ -71,6 +71,31 @@ ApplicationWindow {
         function onShowWindowRequested() {
             root.showWindow();
         }
+        // As the Widgets window: show it and offer the update (one window at a time)
+        function onUpdateChecked(version, changelog) {
+            if (!version || updater.active)
+                return;
+            root.showWindow();
+            updater.version = version;
+            updater.changelog = changelog;
+            updater.active = true;
+        }
+    }
+
+    // The updater window for a newer version; a new one each time
+    Loader {
+        id: updater
+
+        property string version
+        property string changelog
+
+        active: false
+        sourceComponent: UpdaterDialog {
+            version: updater.version
+            changelog: updater.changelog
+            visible: true
+            onClosing: Qt.callLater(() => updater.active = false)
+        }
     }
 
     Shortcut {

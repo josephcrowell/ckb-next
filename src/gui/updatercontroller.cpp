@@ -11,8 +11,18 @@
 #include <QTemporaryDir>
 #include <QUrl>
 
-UpdaterController::UpdaterController(const QString& version, QObject* parent) :
-    QObject(parent), _version(version), _url(QString("https://github.com/ckb-next/ckb-next/")){
+UpdaterController::UpdaterController(QObject* parent) : QObject(parent){
+}
+
+UpdaterController::UpdaterController(const QString& version, QObject* parent) : QObject(parent){
+    setVersion(version);
+}
+
+void UpdaterController::setVersion(const QString& version){
+    if(_version == version || downloading())
+        return;
+    _version = version;
+    _url = QString("https://github.com/ckb-next/ckb-next/");
 #ifdef Q_OS_MAC
     // dmg download
     _url.append("releases/download/v");
@@ -30,6 +40,7 @@ UpdaterController::UpdaterController(const QString& version, QObject* parent) :
     _url.append(".tar.gz");
 #endif
     qDebug() << _url;
+    emit versionChanged();
 }
 
 QString UpdaterController::releaseUrl() const {
@@ -45,13 +56,14 @@ QString UpdaterController::fileSuffix(){
 }
 
 void UpdaterController::startDownload(){
-    if(_manager != nullptr)
+    if(_manager != nullptr || _version.isEmpty())
         return;
 
     _manager = new QNetworkAccessManager(this);
     connect(_manager, &QNetworkAccessManager::finished, this, &UpdaterController::downloadFinished);
     _reply = _manager->get(QNetworkRequest(QUrl(_url)));
     connect(_reply, &QNetworkReply::downloadProgress, this, &UpdaterController::downloadProgress);
+    emit downloadingChanged();
 }
 
 void UpdaterController::downloadProgress(qint64 received, qint64 total){
@@ -104,6 +116,7 @@ void UpdaterController::fail(QNetworkReply* reply, const QString& error){
     _manager->deleteLater();
     _manager = nullptr;
     _reply = nullptr;
+    emit downloadingChanged();
     emit downloadFailed(error);
 }
 
