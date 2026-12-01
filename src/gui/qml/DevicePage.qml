@@ -155,10 +155,21 @@ Pane {
                     model: page.tabs
 
                     Item {
+                        id: subPage
+
                         required property int index
 
                         anchors.fill: parent
                         visible: index === subTabs.currentIndex
+
+                        // The RGB Lighting tab comes first when the device has one
+                        Loader {
+                            anchors.fill: parent
+                            active: subPage.index === 0 && page.device.hasLightTab
+                            sourceComponent: LightingPage {
+                                device: page.device
+                            }
+                        }
                     }
                 }
             }

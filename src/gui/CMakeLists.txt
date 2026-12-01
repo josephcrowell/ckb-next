@@ -341,6 +341,7 @@ if (CKB_NEXT_QML_UI)
               qml/DevicePage.qml
               qml/DowngradeWarning.qml
               qml/EventManagerWindow.qml
+              qml/LightingPage.qml
               qml/Main.qml
               qml/ModeEventManager.qml
               qml/ModeList.qml
@@ -349,6 +350,8 @@ if (CKB_NEXT_QML_UI)
             SOURCES
               devicelistmodel.cpp
               devicelistmodel.h
+              keyitem.cpp
+              keyitem.h
               qmlforeigntypes.h
               qmlsingletons.h
             DEPENDENCIES

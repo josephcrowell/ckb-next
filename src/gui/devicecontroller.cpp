@@ -4,6 +4,7 @@
 #include "kb.h"
 #include "kbfirmware.h"
 #include "kbwindowinfo.h"
+#include "lightcontroller.h"
 #include "modelisttablemodel.h"
 #include "xcb/xwindowdetector.h"
 #include <iterator>
@@ -63,7 +64,23 @@ void DeviceController::updateCurrentMode(){
     if(_device->currentProfile()->indexOf(_device->currentMode()) < 0)
         return;
     _currentMode = _device->currentMode();
+    if(_light && _device->currentLight())
+        _light->setLight(_device->currentLight());
     emit currentModeChanged();
+}
+
+LightController* DeviceController::light() const {
+    if(!_light){
+        _light = new LightController(const_cast<DeviceController*>(this));
+        // Before the device has a profile there's no light yet; updateCurrentMode() sets it
+        if(_device->currentLight())
+            _light->setLight(_device->currentLight());
+    }
+    return _light;
+}
+
+bool DeviceController::monochrome() const {
+    return _device->monochrome;
 }
 
 QAbstractItemModel* DeviceController::modeModel() const {

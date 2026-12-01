@@ -16,6 +16,7 @@ class KbLight;
 class LightController : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool showAnimated READ showAnimated WRITE setShowAnimated NOTIFY showAnimatedChanged)
 public:
     explicit LightController(QObject* parent = nullptr);
 
@@ -60,6 +61,9 @@ public:
     void restartAnimation();
 
 signals:
+    // setLight() switched to another light (a mode change)
+    void lightChanged();
+    void showAnimatedChanged();
     // The light loaded its settings again (KbLight::didLoad); the animation list was reset
     void animationsReloaded();
     // Forwarded KbLight::updated

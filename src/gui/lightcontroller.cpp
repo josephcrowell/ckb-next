@@ -32,6 +32,7 @@ void LightController::setLight(KbLight* newLight){
     _animations->setAnimations(newLight ? newLight->animList() : KbLight::AnimList());
     if(_showAnimated)
         applyShowAnimated(true);
+    emit lightChanged();
 }
 
 bool LightController::setSelection(const QStringList& selection){
@@ -111,8 +112,11 @@ void LightController::setBrightness(int index){
 }
 
 void LightController::setShowAnimated(bool show){
+    if(_showAnimated == show)
+        return;
     _showAnimated = show;
     applyShowAnimated(show);
+    emit showAnimatedChanged();
 }
 
 void LightController::applyShowAnimated(bool show){

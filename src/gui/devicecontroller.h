@@ -14,6 +14,8 @@ class Kb;
 class KbMode;
 class KbWindowInfo;
 Q_MOC_INCLUDE("kbwindowinfo.h")
+class LightController;
+Q_MOC_INCLUDE("lightcontroller.h")
 class ModeListTableModel;
 class XWindowDetector;
 
@@ -40,6 +42,8 @@ class DeviceController : public QObject
     Q_PROPERTY(bool hasLegacyLightTab READ hasLegacyLightTab CONSTANT)
     Q_PROPERTY(bool hasKeyboardPerfTab READ hasKeyboardPerfTab CONSTANT)
     Q_PROPERTY(bool hasMousePerfTab READ hasMousePerfTab CONSTANT)
+    Q_PROPERTY(LightController* light READ light CONSTANT)
+    Q_PROPERTY(bool monochrome READ monochrome CONSTANT)
 public:
     DeviceController(Kb* device, XWindowDetector* windowDetector, QObject* parent = nullptr);
 
@@ -86,6 +90,12 @@ public:
     // the device has a profile)
     Q_INVOKABLE KbWindowInfo* currentModeRules() const;
     Q_INVOKABLE QString currentModeName() const;
+
+    // The QML lighting page's controller, on the current mode's light. Created on first use:
+    // the Widgets lighting page has its own, and two would both run the animation preview.
+    LightController* light() const;
+    // The device's lights only show brightness
+    bool monochrome() const;
 
     Q_INVOKABLE void saveToHardware();
     // Only devices with the hwload feature keep profiles in hardware
@@ -184,6 +194,7 @@ private:
     Kb* _device;
     ModeListTableModel* _modes;
     KbMode* _currentMode = nullptr;
+    mutable LightController* _light = nullptr;
     QList<QPair<int, QString>> _layouts;
     int _layoutIndex = -1;
     // Whether the daemon has reported the battery yet

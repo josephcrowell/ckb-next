@@ -6,6 +6,7 @@
 #include "eventmanagercontroller.h"
 #include "kbwindowinfo.h"
 #include "kbwindowinfomodel.h"
+#include "lightcontroller.h"
 #include "updatercontroller.h"
 
 // C++ types for QML that are also compiled without the QML UI, so they are registered here
@@ -40,6 +41,15 @@ struct KbWindowInfoModelForeign
     Q_GADGET
     QML_FOREIGN(KbWindowInfoModel)
     QML_ANONYMOUS
+};
+
+// DeviceController's light, read by the lighting page
+struct LightControllerForeign
+{
+    Q_GADGET
+    QML_FOREIGN(LightController)
+    QML_NAMED_ELEMENT(LightController)
+    QML_UNCREATABLE("Created by DeviceController")
 };
 
 // Created by the updater window, which sets the version
