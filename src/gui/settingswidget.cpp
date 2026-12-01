@@ -193,9 +193,19 @@ void SettingsWidget::enableUpdateButton(){
     ui->pushButton_2->setEnabled(true);
 }
 
+void SettingsWidget::updateCheckFailed(const QString& error){
+    if(updateRequestedByUser) {
+        ui->pushButton_2->setText(tr("Check failed"));
+        ui->pushButton_2->setToolTip(error);
+        updateRequestedByUser = false;
+    }
+    enableUpdateButton();
+}
+
 void SettingsWidget::setUpdateButtonText(const QString& text){
     if(updateRequestedByUser) {
         ui->pushButton_2->setText(text);
+        ui->pushButton_2->setToolTip(QString());
         updateRequestedByUser = false;
     }
 }

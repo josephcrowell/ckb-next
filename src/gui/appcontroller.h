@@ -78,8 +78,10 @@ public slots:
     void checkForUpdates();
 
 signals:
-    // An empty version means no update was found (up to date, or the check failed)
+    // An empty version means ckb-next is up to date
     void updateChecked(const QString& version, const QString& changelog);
+    // The check couldn't find out the latest version; error says why
+    void updateCheckFailed(const QString& error);
     void showWindowRequested();
     void switchToProfileCLI(QString profile);
     void switchToModeCLI(QString mode);

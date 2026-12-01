@@ -170,6 +170,7 @@ MainWindow::MainWindow(const bool silent, QWidget *parent) :
     }
 #ifndef DISABLE_UPDATER
     connect(app, &AppController::updateChecked, this, &MainWindow::checkedForNewVer);
+    connect(app, &AppController::updateCheckFailed, settingsWidget, &SettingsWidget::updateCheckFailed);
     app->autoCheckForUpdates();
 
     connect(settingsWidget, &SettingsWidget::checkForUpdates, app, &AppController::checkForUpdates);

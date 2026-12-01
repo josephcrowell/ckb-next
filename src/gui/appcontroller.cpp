@@ -141,6 +141,10 @@ void AppController::checkForUpdates(){
         emit updateChecked(ver, changelog);
         updater->deleteLater();
     });
+    connect(updater, &CkbUpdater::checkFailed, this, [this, updater](const QString& error){
+        emit updateCheckFailed(error);
+        updater->deleteLater();
+    });
     updater->checkForNewVersion();
 #endif
 }

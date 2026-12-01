@@ -16,21 +16,28 @@ void CkbUpdater::checkForNewVersion(){
 
 // Read the VERSION. If there's a newer one, fetch the changelog and parse it.
 void CkbUpdater::finished(QNetworkReply* reply){
+    const bool versionFile = reply->url().url().endsWith("VERSION.cmake");
     if(reply->error() == QNetworkReply::NoError) {
         QByteArray bytes = reply->readAll();
 
-        if(reply->url().url().endsWith("VERSION.cmake")) {
+        if(versionFile) {
             latestVer = getLatestVersion(bytes);
             CkbVersionNumber currentVer = KbManager::ckbGuiVersion();
 
-            if(latestVer > currentVer)
+            if(latestVer.isNull())
+                emit checkFailed(tr("The latest version number could not be read."));
+            else if(latestVer > currentVer)
                 _accessManager->get(QNetworkRequest(QUrl("https://raw.githubusercontent.com/ckb-next/ckb-next/master/CHANGELOG.md")));
             else
                 emit checkedForNewVer(QString(), QString());
         } else
             emit checkedForNewVer(latestVer.toString(), parseChangeLog(bytes));
-    } else
-        emit checkedForNewVer(QString(), QString());
+    } else if(versionFile) {
+        emit checkFailed(reply->errorString());
+    } else {
+        // The newer version is known; offer it without the changelog
+        emit checkedForNewVer(latestVer.toString(), QString());
+    }
     reply->deleteLater();
 }
 

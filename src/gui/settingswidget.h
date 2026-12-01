@@ -29,6 +29,8 @@ public:
 
     void enableUpdateButton();
     void setUpdateButtonText(const QString& text);
+    // A check the user asked for failed: the button says so, with the reason as its tool tip
+    void updateCheckFailed(const QString& error);
 
 signals:
     void checkForUpdates();
