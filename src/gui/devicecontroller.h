@@ -12,6 +12,8 @@
 
 class Kb;
 class KbMode;
+class KbWindowInfo;
+Q_MOC_INCLUDE("kbwindowinfo.h")
 class ModeListTableModel;
 class XWindowDetector;
 
@@ -80,6 +82,10 @@ public:
     // Toggle the current mode's window rules. True if it has none yet, so they need editing.
     Q_INVOKABLE bool toggleModeEvents(int row);
     Q_INVOKABLE void enableModeEvents();
+    // The current mode's window rules and name, for the event manager (null and empty before
+    // the device has a profile)
+    Q_INVOKABLE KbWindowInfo* currentModeRules() const;
+    Q_INVOKABLE QString currentModeName() const;
 
     Q_INVOKABLE void saveToHardware();
     // Only devices with the hwload feature keep profiles in hardware

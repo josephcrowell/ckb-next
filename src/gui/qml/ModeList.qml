@@ -111,6 +111,20 @@ Frame {
         }
     }
 
+    // The event manager for the current mode. Declared here so it closes with the device page
+    // and its transient parent is the main window; a new window each time.
+    Loader {
+        id: eventManager
+
+        active: false
+
+        sourceComponent: EventManagerWindow {
+            device: frame.device
+            visible: true
+            onClosing: Qt.callLater(() => eventManager.active = false)
+        }
+    }
+
     ListView {
         id: list
 
@@ -174,7 +188,10 @@ Frame {
         }
 
         function openEventManager() {
-            console.warn("Mode list: the event manager isn't in the QML UI yet");
+            // No current mode before the device has a profile
+            if (eventManager.active || !frame.device.currentModeRules())
+                return;
+            eventManager.active = true;
         }
 
         anchors.fill: parent

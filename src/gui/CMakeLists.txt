@@ -340,6 +340,7 @@ if (CKB_NEXT_QML_UI)
               qml/AnimationDetails.qml
               qml/DevicePage.qml
               qml/DowngradeWarning.qml
+              qml/EventManagerWindow.qml
               qml/Main.qml
               qml/ModeEventManager.qml
               qml/ModeList.qml

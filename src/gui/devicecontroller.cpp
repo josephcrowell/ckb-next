@@ -173,6 +173,14 @@ void DeviceController::enableModeEvents(){
         _currentMode->winInfo()->setEnabled(true);
 }
 
+KbWindowInfo* DeviceController::currentModeRules() const {
+    return _currentMode ? _currentMode->winInfo() : nullptr;
+}
+
+QString DeviceController::currentModeName() const {
+    return _currentMode ? _currentMode->name() : QString();
+}
+
 void DeviceController::saveToHardware(){
     _modes->profileAboutToChange();
     _device->save();

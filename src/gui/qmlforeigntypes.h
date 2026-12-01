@@ -3,6 +3,9 @@
 
 #include <QtQml/qqmlregistration.h>
 #include "devicecontroller.h"
+#include "eventmanagercontroller.h"
+#include "kbwindowinfo.h"
+#include "kbwindowinfomodel.h"
 #include "updatercontroller.h"
 
 // C++ types for QML that are also compiled without the QML UI, so they are registered here
@@ -14,6 +17,29 @@ struct DeviceControllerForeign
     QML_FOREIGN(DeviceController)
     QML_NAMED_ELEMENT(DeviceController)
     QML_UNCREATABLE("Created by DeviceListModel")
+};
+
+// Created by the event manager window, which edits the current mode's rules through it
+struct EventManagerControllerForeign
+{
+    Q_GADGET
+    QML_FOREIGN(EventManagerController)
+    QML_NAMED_ELEMENT(EventManagerController)
+};
+
+// Passed from DeviceController to EventManagerController, and its model to the view
+struct KbWindowInfoForeign
+{
+    Q_GADGET
+    QML_FOREIGN(KbWindowInfo)
+    QML_ANONYMOUS
+};
+
+struct KbWindowInfoModelForeign
+{
+    Q_GADGET
+    QML_FOREIGN(KbWindowInfoModel)
+    QML_ANONYMOUS
 };
 
 // Created by the updater window, which sets the version
